@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Meowny - AI Expense Tracker</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -17,11 +17,13 @@
         
         * {
             font-family: 'Segoe UI', system-ui, sans-serif;
+            box-sizing: border-box;
         }
         
         body {
             background: linear-gradient(135deg, var(--cat-cream) 0%, #fff5e6 100%);
             min-height: 100vh;
+            overflow-x: hidden;
         }
         
         /* Cat-themed paw print background */
@@ -34,7 +36,7 @@
         /* Cat ear design */
         .cat-ear {
             position: relative;
-            overflow: hidden;
+            overflow: visible;
         }
         
         .cat-ear::before {
@@ -47,6 +49,7 @@
             background: var(--cat-orange);
             transform: rotate(45deg);
             border-radius: 50% 50% 0 0;
+            z-index: 10;
         }
         
         .cat-ear::after {
@@ -59,6 +62,7 @@
             background: var(--cat-orange);
             transform: rotate(45deg);
             border-radius: 50% 50% 0 0;
+            z-index: 10;
         }
         
         /* Whisker animations */
@@ -146,6 +150,61 @@
             .mobile-p-3 {
                 padding: 0.75rem;
             }
+            
+            /* Prevent horizontal scrolling */
+            html, body {
+                overflow-x: hidden;
+                width: 100%;
+                position: relative;
+            }
+            
+            /* Fix chart container */
+            #categoryChart {
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+            
+            .chart-bar-container {
+                min-width: 60px;
+            }
+        }
+        
+        /* Chart bar styling */
+        .chart-bar {
+            transition: height 0.5s ease;
+            min-height: 10px;
+            width: 80%;
+            margin: 0 auto;
+        }
+        
+        /* Ensure proper z-index for cat face */
+        .cat-face-container {
+            position: relative;
+            z-index: 5;
+        }
+        
+        /* Fix floating paw positioning */
+        .floating-paw-container {
+            position: absolute;
+            bottom: -8px;
+            right: -8px;
+            z-index: 6;
+        }
+        
+        /* Mobile bottom nav fix */
+        .mobile-bottom-nav {
+            height: 64px;
+        }
+        
+        /* Content spacing fix for mobile */
+        .main-content {
+            padding-bottom: 80px;
+        }
+        
+        @media (min-width: 768px) {
+            .main-content {
+                padding-bottom: 0;
+            }
         }
     </style>
 </head>
@@ -164,9 +223,9 @@
                     <!-- App Logo and Title -->
                     <div class="flex items-center">
                         <div class="relative mr-3">
-                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-orange-400 to-orange-300 flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-orange-400 to-orange-300 flex items-center justify-center overflow-visible">
                                 <!-- Cat face -->
-                                <div class="relative">
+                                <div class="cat-face-container">
                                     <!-- Eyes -->
                                     <div class="flex space-x-4 mb-1">
                                         <div class="w-3 h-4 rounded-full bg-gray-800 cat-eye"></div>
@@ -175,19 +234,21 @@
                                     <!-- Nose -->
                                     <div class="w-3 h-2 cat-nose mx-auto"></div>
                                     <!-- Whiskers -->
-                                    <div class="absolute -left-4 top-1/2">
+                                    <div class="absolute -left-4 top-1/2 transform -translate-y-1/2">
                                         <div class="w-4 h-0.5 bg-gray-800 mb-1 whisker-left"></div>
                                         <div class="w-4 h-0.5 bg-gray-800 whisker-left" style="animation-delay: 0.5s;"></div>
                                     </div>
-                                    <div class="absolute -right-4 top-1/2">
+                                    <div class="absolute -right-4 top-1/2 transform -translate-y-1/2">
                                         <div class="w-4 h-0.5 bg-gray-800 mb-1 whisker-right"></div>
                                         <div class="w-4 h-0.5 bg-gray-800 whisker-right" style="animation-delay: 0.5s;"></div>
                                     </div>
                                 </div>
                             </div>
-                            <!-- Floating paw -->
-                            <div class="absolute -bottom-2 -right-2 w-8 h-8 bg-orange-300 rounded-full flex items-center justify-center floating-paw">
-                                <div class="w-5 h-5 bg-orange-100 rounded-full"></div>
+                            <!-- Floating paw - Fixed positioning -->
+                            <div class="floating-paw-container">
+                                <div class="w-8 h-8 bg-orange-300 rounded-full flex items-center justify-center floating-paw">
+                                    <div class="w-5 h-5 bg-orange-100 rounded-full"></div>
+                                </div>
                             </div>
                         </div>
                         <div>
@@ -337,7 +398,7 @@
             </aside>
 
             <!-- Main Content -->
-            <main class="flex-1 md:ml-0 p-4 md:p-6 overflow-y-auto">
+            <main class="flex-1 md:ml-0 p-4 md:p-6 overflow-y-auto main-content">
                 <!-- Dashboard Section -->
                 <section id="dashboard" class="content-section">
                     <!-- Welcome Header -->
@@ -423,7 +484,7 @@
                                     <input type="text" id="quickDesc" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-300 focus:border-orange-500" placeholder="Cat food, Vet visit, Toy mouse..." required>
                                 </div>
                                 
-                                <div class="grid grid-cols-2 gap-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-gray-700 mb-2 text-sm">Amount</label>
                                         <input type="number" step="0.01" id="quickAmount" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-300 focus:border-orange-500" placeholder="0.00" required>
@@ -437,7 +498,7 @@
                                     </div>
                                 </div>
                                 
-                                <div class="grid grid-cols-2 gap-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-gray-700 mb-2 text-sm">Category</label>
                                         <select id="quickCategory" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-300 focus:border-orange-500">
@@ -456,7 +517,7 @@
                             </form>
                         </div>
 
-                        <!-- Spending Chart -->
+                        <!-- Spending Chart - Fixed -->
                         <div class="bg-white rounded-2xl p-6 shadow-md border border-blue-100">
                             <div class="flex items-center mb-5">
                                 <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center mr-3">
@@ -465,14 +526,16 @@
                                 <h3 class="text-xl font-bold text-gray-800">Spending by Category</h3>
                             </div>
                             
-                            <div id="categoryChart" class="h-48 flex items-end justify-between mt-2 mb-6">
+                            <div id="categoryChart" class="min-h-48 flex items-end justify-start overflow-x-auto pb-2">
                                 <!-- Chart bars will be generated by JS -->
-                                <div class="text-center text-gray-500">
+                                <div class="text-center text-gray-500 w-full py-8">
+                                    <i class="fas fa-chart-bar text-3xl mb-2 opacity-30"></i>
                                     <p>No spending data yet</p>
+                                    <p class="text-sm">Add expense transactions to see the chart</p>
                                 </div>
                             </div>
                             
-                            <div class="bg-gray-50 rounded-xl p-4">
+                            <div class="bg-gray-50 rounded-xl p-4 mt-4">
                                 <p class="text-sm text-gray-600 text-center">
                                     <i class="fas fa-info-circle mr-1"></i>
                                     Track your cat-related spending across categories
@@ -793,7 +856,7 @@
                                     <input type="text" id="filterSearch" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-300 focus:border-indigo-500 text-sm" placeholder="Enter keywords to search">
                                 </div>
                                 
-                                <div class="flex space-x-4">
+                                <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
                                     <button type="submit" class="flex-1 bg-gradient-to-r from-indigo-500 to-indigo-400 text-white p-3 rounded-xl font-medium hover:from-indigo-600 hover:to-indigo-500 transition-all duration-300">
                                         <i class="fas fa-filter mr-2"></i> Apply Filters
                                     </button>
@@ -940,7 +1003,7 @@
         </div>
 
         <!-- Mobile Bottom Navigation -->
-        <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 py-2 px-4 z-40 shadow-lg">
+        <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 py-2 px-4 z-40 shadow-lg mobile-bottom-nav">
             <div class="flex justify-around">
                 <button data-section="dashboard" class="nav-btn flex flex-col items-center p-2">
                     <i class="fas fa-paw text-lg mb-1"></i>
@@ -1318,6 +1381,9 @@
                     if (e.target.id === 'editCategoryModal') this.hideEditCategoryModal();
                     if (e.target.id === 'confirmDialog') this.hideConfirmation();
                 });
+                
+                // Handle window resize
+                window.addEventListener('resize', () => this.handleResize());
             }
             
             setupInitialUI() {
@@ -1343,8 +1409,19 @@
                 }
                 
                 // Set default color selection
-                document.querySelector('.color-btn[data-color="bg-orange-500"]').classList.add('border-4', 'border-gray-800');
-                document.querySelector('.color-btn[data-color="bg-orange-500"]').classList.remove('border-2');
+                const orangeBtn = document.querySelector('.color-btn[data-color="bg-orange-500"]');
+                if (orangeBtn) {
+                    orangeBtn.classList.add('border-4', 'border-gray-800');
+                    orangeBtn.classList.remove('border-2');
+                }
+            }
+            
+            handleResize() {
+                // Fix for mobile layout issues
+                if (window.innerWidth < 768) {
+                    // Ensure no horizontal scrolling
+                    document.body.style.overflowX = 'hidden';
+                }
             }
             
             toggleSidebar() {
@@ -1439,10 +1516,15 @@
                 // Get expense categories
                 const expenseCategories = this.data.categories.filter(c => c.type === 'expense');
                 
-                if (expenseCategories.length === 0 || transactions.length === 0) {
+                // Filter to only include expense transactions
+                const expenseTransactions = transactions.filter(t => t.type === 'expense');
+                
+                if (expenseCategories.length === 0 || expenseTransactions.length === 0) {
                     container.innerHTML = `
-                        <div class="text-center text-gray-500 w-full">
+                        <div class="text-center text-gray-500 w-full py-8">
+                            <i class="fas fa-chart-bar text-3xl mb-2 opacity-30"></i>
                             <p>No spending data yet</p>
+                            <p class="text-sm">Add expense transactions to see the chart</p>
                         </div>
                     `;
                     return;
@@ -1459,20 +1541,34 @@
                     };
                 });
                 
-                transactions.forEach(t => {
-                    if (t.type === 'expense' && categorySpending[t.categoryId]) {
+                expenseTransactions.forEach(t => {
+                    if (categorySpending[t.categoryId]) {
                         categorySpending[t.categoryId].amount += parseFloat(t.amount);
                     }
                 });
                 
+                // Filter out categories with zero spending
+                const categoriesWithSpending = Object.values(categorySpending).filter(c => c.amount > 0);
+                
+                if (categoriesWithSpending.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center text-gray-500 w-full py-8">
+                            <i class="fas fa-chart-bar text-3xl mb-2 opacity-30"></i>
+                            <p>No spending data for current month</p>
+                            <p class="text-sm">Add expense transactions to see the chart</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
                 // Find max value for scaling
-                const amounts = Object.values(categorySpending).map(c => c.amount);
+                const amounts = categoriesWithSpending.map(c => c.amount);
                 const maxValue = Math.max(...amounts);
                 const scale = maxValue > 0 ? 100 / maxValue : 0;
                 
                 // Create chart bars
                 let html = '';
-                Object.values(categorySpending).forEach(category => {
+                categoriesWithSpending.forEach(category => {
                     const height = category.amount * scale;
                     const barHeight = Math.max(height, 10); // Minimum 10px height
                     
@@ -1480,19 +1576,27 @@
                     const colorClass = category.color.replace('bg-', '');
                     
                     html += `
-                        <div class="text-center flex-1 mx-1">
-                            <div class="chart-bar bg-gradient-to-t from-${colorClass}-400 to-${colorClass}-300 rounded-t-lg mx-auto mb-2" 
+                        <div class="chart-bar-container text-center flex flex-col items-center justify-end mx-1" style="min-width: 60px;">
+                            <div class="chart-bar ${category.color} rounded-t-lg mb-2 w-3/4" 
                                  data-value="${category.amount.toFixed(2)}" 
                                  style="height: ${barHeight}px;"
                                  title="${category.name}: $${category.amount.toFixed(2)}">
                             </div>
                             <div class="text-xs text-gray-600">${category.icon}</div>
-                            <div class="text-xs text-gray-500 truncate">${category.name}</div>
+                            <div class="text-xs text-gray-500 truncate w-full">${category.name}</div>
+                            <div class="text-xs text-gray-700 font-medium">$${category.amount.toFixed(0)}</div>
                         </div>
                     `;
                 });
                 
                 container.innerHTML = html;
+                
+                // Add horizontal scrolling for mobile if needed
+                if (categoriesWithSpending.length > 4 && window.innerWidth < 768) {
+                    container.classList.add('overflow-x-auto', 'pb-2');
+                } else {
+                    container.classList.remove('overflow-x-auto', 'pb-2');
+                }
             }
             
             updateRecentTransactions(transactions) {
@@ -1527,14 +1631,14 @@
                     
                     html += `
                         <div class="p-4 border-b border-gray-100 flex justify-between items-center hover:bg-gray-50 transition-colors">
-                            <div>
+                            <div class="flex-1 min-w-0">
                                 <div class="flex items-center mb-1">
-                                    <span class="mr-2">${category.icon}</span>
-                                    <p class="font-medium text-gray-800">${transaction.description}</p>
+                                    <span class="mr-2 flex-shrink-0">${category.icon}</span>
+                                    <p class="font-medium text-gray-800 truncate">${transaction.description}</p>
                                 </div>
-                                <p class="text-xs text-gray-500">${date} • ${category.name}</p>
+                                <p class="text-xs text-gray-500 truncate">${date} • ${category.name}</p>
                             </div>
-                            <div class="text-right">
+                            <div class="text-right ml-2 flex-shrink-0">
                                 <p class="font-bold ${isIncome ? 'text-green-600' : 'text-red-600'}">
                                     ${isIncome ? '+' : '-'}$${parseFloat(transaction.amount).toFixed(2)}
                                 </p>
@@ -1658,18 +1762,18 @@
                     html += `
                         <div class="bg-white rounded-2xl shadow-md p-5 border ${category.color.replace('bg-', 'border-')}-100">
                             <div class="flex justify-between items-start mb-3">
-                                <div class="flex items-center">
-                                    <div class="w-12 h-12 rounded-lg ${category.color} flex items-center justify-center mr-3">
+                                <div class="flex items-center min-w-0">
+                                    <div class="w-12 h-12 rounded-lg ${category.color} flex items-center justify-center mr-3 flex-shrink-0">
                                         <span class="text-2xl">${category.icon}</span>
                                     </div>
-                                    <div>
-                                        <h4 class="font-bold text-gray-800">${category.name}</h4>
-                                        <p class="text-sm ${isExpense ? 'text-red-600' : 'text-green-600'}">
+                                    <div class="min-w-0">
+                                        <h4 class="font-bold text-gray-800 truncate">${category.name}</h4>
+                                        <p class="text-sm ${isExpense ? 'text-red-600' : 'text-green-600'} truncate">
                                             ${isExpense ? 'Expense' : 'Income'} Category
                                         </p>
                                     </div>
                                 </div>
-                                <div class="flex space-x-2">
+                                <div class="flex space-x-2 flex-shrink-0">
                                     <button onclick="app.editCategory('${category.id}')" class="text-blue-500 hover:text-blue-700">
                                         <i class="fas fa-edit"></i>
                                     </button>
@@ -1724,8 +1828,11 @@
                     b.classList.remove('border-4', 'border-gray-800');
                     b.classList.add('border-2', 'border-white');
                 });
-                document.querySelector('.color-btn[data-color="bg-orange-500"]').classList.add('border-4', 'border-gray-800');
-                document.querySelector('.color-btn[data-color="bg-orange-500"]').classList.remove('border-2');
+                const orangeBtn = document.querySelector('.color-btn[data-color="bg-orange-500"]');
+                if (orangeBtn) {
+                    orangeBtn.classList.add('border-4', 'border-gray-800');
+                    orangeBtn.classList.remove('border-2');
+                }
                 
                 // Update UI
                 this.updateCategoriesList();
@@ -1861,13 +1968,13 @@
                     
                     html += `
                         <div class="p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                            <div class="flex justify-between items-start">
-                                <div class="flex-1">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start">
+                                <div class="flex-1 min-w-0">
                                     <div class="flex items-center mb-1">
-                                        <div class="w-8 h-8 rounded-lg ${category.color} flex items-center justify-center mr-2">
+                                        <div class="w-8 h-8 rounded-lg ${category.color} flex items-center justify-center mr-2 flex-shrink-0">
                                             <span class="text-sm">${category.icon}</span>
                                         </div>
-                                        <p class="font-medium text-gray-800">${transaction.description}</p>
+                                        <p class="font-medium text-gray-800 truncate">${transaction.description}</p>
                                     </div>
                                     <div class="flex items-center flex-wrap gap-2">
                                         <span class="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-800">
@@ -1879,8 +1986,8 @@
                                         <span class="text-xs text-gray-500">${date}</span>
                                     </div>
                                 </div>
-                                <div class="text-right ml-4">
-                                    <p class="text-xl font-bold ${isIncome ? 'text-green-600' : 'text-red-600'} mb-2">
+                                <div class="text-right ml-4 mt-2 sm:mt-0 flex sm:block items-center justify-between">
+                                    <p class="text-xl font-bold ${isIncome ? 'text-green-600' : 'text-red-600'} mb-2 sm:mb-2">
                                         ${isIncome ? '+' : '-'}$${parseFloat(transaction.amount).toFixed(2)}
                                     </p>
                                     <div class="flex space-x-2">
@@ -1987,25 +2094,25 @@
                     
                     html += `
                         <div class="p-4 border-b border-gray-100">
-                            <div class="flex justify-between items-start">
-                                <div>
-                                    <div class="flex items-center mb-1">
-                                        <p class="font-bold text-gray-800">${record.personName}</p>
-                                        <span class="ml-2 px-2 py-1 rounded-full text-xs font-medium ${isLent ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start">
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center mb-1 flex-wrap">
+                                        <p class="font-bold text-gray-800 truncate mr-2">${record.personName}</p>
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium ${isLent ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'} mr-2">
                                             ${isLent ? 'You Lent' : 'You Borrowed'}
                                         </span>
-                                        <span class="ml-2 px-2 py-1 rounded-full text-xs font-medium ${isRepaid ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}">
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium ${isRepaid ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}">
                                             ${isRepaid ? 'Repaid' : 'Pending'}
                                         </span>
                                     </div>
                                     <p class="text-sm text-gray-600 mb-1">${date}</p>
-                                    <p class="text-gray-700">${record.description || 'No description'}</p>
+                                    <p class="text-gray-700 truncate">${record.description || 'No description'}</p>
                                 </div>
-                                <div class="text-right">
+                                <div class="text-right ml-4 mt-2 sm:mt-0">
                                     <p class="text-xl font-bold ${isLent ? 'text-yellow-600' : 'text-blue-600'} mb-2">
                                         $${parseFloat(record.amount).toFixed(2)}
                                     </p>
-                                    <div class="flex space-x-2">
+                                    <div class="flex space-x-2 justify-end">
                                         ${!isRepaid ? `
                                             <button onclick="app.markRepaid('${record.id}')" class="text-sm bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-lg">
                                                 Mark Repaid
@@ -2115,12 +2222,12 @@
                     
                     html += `
                         <div class="bg-white rounded-2xl shadow-md p-6 border border-purple-100">
-                            <div class="flex justify-between items-center mb-2">
-                                <div class="flex items-center">
-                                    <div class="w-8 h-8 rounded-lg ${category.color} flex items-center justify-center mr-2">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2">
+                                <div class="flex items-center mb-2 sm:mb-0">
+                                    <div class="w-8 h-8 rounded-lg ${category.color} flex items-center justify-center mr-2 flex-shrink-0">
                                         <span class="text-sm">${category.icon}</span>
                                     </div>
-                                    <h4 class="font-bold text-gray-800">${category.name}</h4>
+                                    <h4 class="font-bold text-gray-800 truncate">${category.name}</h4>
                                 </div>
                                 <div class="text-right">
                                     <p class="text-sm text-gray-600">Spent: <span class="font-bold">$${spent.toFixed(2)}</span></p>
@@ -2132,8 +2239,8 @@
                                     <div class="h-3 rounded-full ${barColor}" style="width: ${Math.min(percentage, 100)}%"></div>
                                 </div>
                             </div>
-                            <div class="flex justify-between text-sm">
-                                <span class="${percentage >= 90 ? 'text-red-600 font-bold' : percentage >= 75 ? 'text-yellow-600' : 'text-green-600'}">
+                            <div class="flex flex-col sm:flex-row sm:justify-between text-sm">
+                                <span class="${percentage >= 90 ? 'text-red-600 font-bold' : percentage >= 75 ? 'text-yellow-600' : 'text-green-600'} mb-1 sm:mb-0">
                                     ${percentage.toFixed(1)}% • ${statusText}
                                 </span>
                                 <span class="text-gray-600">
@@ -2278,13 +2385,13 @@
                     
                     html += `
                         <div class="p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                            <div class="flex justify-between items-center">
-                                <div>
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center">
+                                <div class="flex-1 min-w-0">
                                     <div class="flex items-center mb-1">
-                                        <div class="w-8 h-8 rounded-lg ${category.color} flex items-center justify-center mr-2">
+                                        <div class="w-8 h-8 rounded-lg ${category.color} flex items-center justify-center mr-2 flex-shrink-0">
                                             <span class="text-sm">${category.icon}</span>
                                         </div>
-                                        <p class="font-medium text-gray-800">${transaction.description}</p>
+                                        <p class="font-medium text-gray-800 truncate">${transaction.description}</p>
                                     </div>
                                     <div class="flex items-center flex-wrap gap-2">
                                         <span class="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-800">
@@ -2296,7 +2403,7 @@
                                         <span class="text-xs text-gray-500">${date}</span>
                                     </div>
                                 </div>
-                                <div class="text-right">
+                                <div class="text-right mt-2 sm:mt-0">
                                     <p class="text-xl font-bold ${isIncome ? 'text-green-600' : 'text-red-600'}">
                                         ${isIncome ? '+' : '-'}$${parseFloat(transaction.amount).toFixed(2)}
                                     </p>
@@ -2309,12 +2416,12 @@
                 // Add summary at the top
                 const summary = `
                     <div class="p-4 border-b border-gray-200 bg-gray-50">
-                        <div class="flex justify-between items-center">
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center">
                             <div>
                                 <p class="font-bold text-gray-800">Filter Results</p>
                                 <p class="text-sm text-gray-600">${transactions.length} transactions found</p>
                             </div>
-                            <div class="text-right">
+                            <div class="text-right mt-1 sm:mt-0">
                                 <p class="text-lg font-bold ${totalAmount >= 0 ? 'text-green-600' : 'text-red-600'}">
                                     Net: ${totalAmount >= 0 ? '+' : ''}$${totalAmount.toFixed(2)}
                                 </p>
@@ -2430,13 +2537,13 @@
                     
                     html += `
                         <div class="p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                            <div class="flex justify-between items-center">
-                                <div>
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center">
+                                <div class="flex-1 min-w-0">
                                     <div class="flex items-center mb-1">
-                                        <div class="w-8 h-8 rounded-lg ${category.color} flex items-center justify-center mr-2">
+                                        <div class="w-8 h-8 rounded-lg ${category.color} flex items-center justify-center mr-2 flex-shrink-0">
                                             <span class="text-sm">${category.icon}</span>
                                         </div>
-                                        <p class="font-medium text-gray-800">${transaction.description}</p>
+                                        <p class="font-medium text-gray-800 truncate">${transaction.description}</p>
                                     </div>
                                     <div class="flex items-center flex-wrap gap-2">
                                         <span class="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-800">
@@ -2448,7 +2555,7 @@
                                         <span class="text-xs text-gray-500">${date}</span>
                                     </div>
                                 </div>
-                                <div class="flex items-center">
+                                <div class="flex items-center mt-2 sm:mt-0 justify-between sm:justify-end w-full sm:w-auto">
                                     <p class="font-bold mr-4 ${isIncome ? 'text-green-600' : 'text-red-600'}">
                                         ${isIncome ? '+' : '-'}$${parseFloat(transaction.amount).toFixed(2)}
                                     </p>
